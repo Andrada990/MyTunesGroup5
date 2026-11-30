@@ -2,7 +2,6 @@ package dk.sea.mytunesgroup5.DAL;
 
 import dk.sea.mytunesgroup5.BE.Song;
 import dk.sea.mytunesgroup5.Util.MediaPlayerException;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
