@@ -1,7 +1,9 @@
 package dk.sea.mytunesgroup5.GUI;
 
+import dk.sea.mytunesgroup5.BE.Playlist;
 import dk.sea.mytunesgroup5.BE.Song;
 import dk.sea.mytunesgroup5.BLL.PlaylistManager;
+import dk.sea.mytunesgroup5.BLL.SongManager;
 import dk.sea.mytunesgroup5.Util.MediaPlayerException;
 import javafx.beans.binding.StringBinding;
 import javafx.collections.FXCollections;
@@ -15,53 +17,96 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaException;
 import javafx.scene.media.MediaPlayer;
 import javafx.util.Duration;
-
 import java.io.File;
 import java.net.URL;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 
-public class HelloController implements Initializable {
+public class MyTunesController implements Initializable {
 
-    @FXML public Label lblCurrentTime;
-    @FXML public Label lblTotalTime;
-    @FXML public Label lblTitle;
-    @FXML public Label lblArtist;
+    public TableColumn colPlaylistName;
+    public TableColumn colPlaylistSong;
+    public TableColumn colPlaylistTime;
+    public ListView lstPlaylistSongs;
+    public Label lblPlaylistName;
+    @FXML private Label lblCurrentTime;
+    @FXML private Label lblTotalTime;
+    @FXML private Label lblTitle;
+    @FXML private Label lblArtist;
+    @FXML private Button btnFilter;
+    @FXML private TextField txtFilter;
     @FXML private TableColumn colTitle;
     @FXML private TableColumn colArtist;
     @FXML private TableColumn colCategory;
     @FXML private TableColumn colDuration;
     @FXML private TableView<Song> tblSongs;
+    @FXML private TableView<Playlist> tblPlaylist;
     @FXML private Label lblSongCount;
     @FXML private Button btnPlay;
     @FXML private Button btnMute;
     @FXML
     private Slider volumeSlider;
     private Song currentSong;
-    private final PlaylistManager pm = new PlaylistManager();
+    private final PlaylistManager playlistManager = new PlaylistManager();
+    private final SongManager sm = new SongManager();
     private final ObservableList<Song> allSongs = FXCollections.observableArrayList();
+    private final ObservableList<Playlist> allPlaylists = FXCollections.observableArrayList();
+    private final ObservableList<Song> playlistSongs = FXCollections.observableArrayList();
     private MediaPlayer mediaPlayer;
     private double previousVolume = 0.5;
-    String songURIPath = "/Users/andradapirvu/Desktop/MyTunesGroup5-master/song.mp3";
+    @FXML
+    private ListView<String> playlistListView;
+
+
 
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        colPlaylistName.setCellValueFactory(new PropertyValueFactory<>("name"));
+        colPlaylistSong.setCellValueFactory(new PropertyValueFactory<>("songCount"));
+        colPlaylistTime.setCellValueFactory(new PropertyValueFactory<>("totalTime"));
+
+        try{
+            allPlaylists.setAll(playlistManager.getAllPlaylists());
+        } catch (MediaPlayerException e){
+            throw new RuntimeException(e);
+        }
+        tblPlaylist.setItems(allPlaylists);
+
+        lstPlaylistSongs.setItems(playlistSongs);
+
+        tblPlaylist.getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, selectedPlaylist) ->{
+            if(selectedPlaylist != null) {
+                lblPlaylistName.setText(selectedPlaylist.getName());
+                try {
+                    playlistSongs.setAll(playlistManager.getSongsForPlaylist(selectedPlaylist));
+                    tblPlaylist.refresh();
+                } catch (MediaPlayerException e) {
+                    new Alert(Alert.AlertType.ERROR, "Could not load songs: " + e.getMessage()).show();
+                }
+            }
+        });
+
+
+
         colTitle.setCellValueFactory(new PropertyValueFactory<>("title"));
         colArtist.setCellValueFactory(new PropertyValueFactory<>("artist"));
         colCategory.setCellValueFactory(new PropertyValueFactory<>("category"));
         colDuration.setCellValueFactory(new PropertyValueFactory<>("duration"));
 
         try {
-            allSongs.setAll(pm.getAllSongs());
+            allSongs.setAll(sm.getAllSongs());
         } catch (MediaPlayerException e) {
             throw new RuntimeException(e);
         }
 
         tblSongs.setItems(allSongs);
         lblSongCount.setText(allSongs.size() + " songs");
+
+
 
         //changes the volume by using the slider
         volumeSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
@@ -75,6 +120,34 @@ public class HelloController implements Initializable {
                 btnMute.setText("\uD83D\uDD0A");
             }
         });
+
+        tblSongs.setItems(allSongs);
+        lblSongCount.setText(allSongs.size() + "songs");
+
+        txtFilter.textProperty().addListener((obs, oldText, newText) -> {
+            applyFilter(newText);
+        });
+    }
+
+    private void applyFilter(String query) {
+        String search = (query == null) ? "" : query.toLowerCase().trim(); //turn the input into an empty string if it's null
+        //restores the unfiltered list
+        if(search.isEmpty()){
+            tblSongs.setItems(allSongs);
+            lblSongCount.setText(allSongs.size() + " songs");
+            return;
+        }
+        ObservableList<Song> matchingSongs = FXCollections.observableArrayList();
+        for(Song song : allSongs){
+            boolean matchesTitle = song.getTitle() != null && song.getTitle().toLowerCase().contains(search);
+            boolean matchesArtist = song.getArtist() != null && song.getArtist().toLowerCase().contains(search);
+
+            if (matchesTitle || matchesArtist) {
+                matchingSongs.add(song);
+            }
+        }
+        //displays the matching songs
+        tblSongs.setItems(matchingSongs);
     }
 
     private void playSong(Song song) {
@@ -93,7 +166,7 @@ public class HelloController implements Initializable {
             //automatically goes to the next song when the current one ends
             mediaPlayer.setOnEndOfMedia(() -> onNextClicked(null));
         } catch (MediaException me) {
-            Logger.getLogger(HelloController.class.getName()).log(Level.SEVERE, null, me);
+            Logger.getLogger(MyTunesController.class.getName()).log(Level.SEVERE, null, me);
             Alert alert = new Alert
                     (Alert.AlertType.ERROR, song.getFilePath() + String.format("%n") + me.getMessage()) {
             };
@@ -185,6 +258,23 @@ public class HelloController implements Initializable {
     }
 
     public void onNewPlaylistClicked(ActionEvent actionEvent) {
+            TextInputDialog dialog = new TextInputDialog();
+            dialog.setTitle("New Playlist");
+            dialog.setHeaderText("Enter playlist name:");
+
+            dialog.showAndWait().ifPresent(name -> {
+                if(!name.trim().isEmpty()){
+                    Playlist newPlaylist = null;
+                    try {
+                        newPlaylist = playlistManager.createPlaylist(name.trim());
+                    } catch (MediaPlayerException e) {
+                        throw new RuntimeException(e);
+                    }
+                    allPlaylists.add(newPlaylist);
+                }
+
+            });
+
     }
 
     public void onDeleteSongFromPlaylistClicked(ActionEvent actionEvent) {
@@ -203,6 +293,35 @@ public class HelloController implements Initializable {
     }
 
     public void onDeleteSongClicked(ActionEvent actionEvent) {
+        Song selectedSong = tblSongs.getSelectionModel().getSelectedItem();
+        if(selectedSong == null){
+            return; //nothing selected
+        }
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure you want to delete the song?");
+        Optional<ButtonType> result = confirm.showAndWait();
+        if(result.isPresent() && result.get() == ButtonType.OK) {
+            try{
+                sm.deleteSong(selectedSong);
+
+                //stops the current audio and clears the title and artist if the deleted song was playing
+                if(selectedSong.equals(currentSong) && mediaPlayer != null){
+                    mediaPlayer.stop();
+                    mediaPlayer.dispose();
+                    currentSong = null;
+                    btnPlay.setText("▶");
+                    lblTitle.setText("");
+                    lblArtist.setText("");
+
+                }
+                allSongs.remove(selectedSong);
+                lblSongCount.setText(allSongs.size() + "songs");
+            } catch (MediaPlayerException e){
+                Logger.getLogger(MyTunesController.class.getName()).log(Level.SEVERE, null, e);
+                Alert alert = new Alert
+                        (Alert.AlertType.ERROR, " Could not delete song " + e.getMessage());
+                alert.show();
+            }
+        }
     }
 
     public void onPlayClicked(ActionEvent actionEvent) {
@@ -236,7 +355,38 @@ public class HelloController implements Initializable {
         btnPlay.setText("⏸");
 
     }
-}
+
+    public void onCancelPlaylistClicked(ActionEvent actionEvent) {
+    }
+
+    public void onSavePlaylistClicked(ActionEvent actionEvent) {
+    }
+
+    public void onCancelSongClicked(ActionEvent actionEvent) {
+    }
+
+    public void onSaveSongClicked(ActionEvent actionEvent) {
+    }
+
+    public void onChooseClicked(ActionEvent actionEvent) {
+    }
+
+    public void onAddSongToPlaylistClicked(ActionEvent actionEvent) {
+            Playlist selectedPlaylist = tblPlaylist.getSelectionModel().getSelectedItem();
+            Song selectedSong = tblSongs.getSelectionModel().getSelectedItem();
+
+            if (selectedPlaylist == null || selectedSong == null) return;
+
+            try {
+                playlistManager.addSongToPlaylist(selectedPlaylist, selectedSong);
+                playlistSongs.add(selectedSong);
+                tblPlaylist.refresh();
+            } catch (MediaPlayerException e) {
+                new Alert(Alert.AlertType.ERROR, e.getMessage()).show();
+            }
+        }
+
+    }
 
 
 

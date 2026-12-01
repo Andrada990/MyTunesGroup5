@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="434.0" prefWidth="600.0" style="-fx-background-color: #351E28; -fx-border-style: solid; -fx-border-width: 10; -fx-border-color: #B7E1DA;" styleClass="@NewSong.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dk.sea.mytunesgroup5.GUI.MyTunesController">
+    <children>
+        <HBox layoutX="107.0" layoutY="390.0" prefHeight="71.0" prefWidth="579.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+            <children>
+                <Button fx:id="btnCancel" mnemonicParsing="false" onAction="#onCancelSongClicked" style="-fx-background-color: #351E28; -fx-border-color: #5B1E32; -fx-border-width: 3; -fx-border-radius: 5;" text="Cancel" textFill="#b7e1da">
+                    <font>
+                        <Font name="System Bold" size="15.0" />
+                    </font>
+                    <HBox.margin>
+                        <Insets left="390.0" right="15.0" top="10.0" />
+                    </HBox.margin>
+                    <cursor>
+                        <Cursor fx:constant="HAND" />
+                    </cursor>
+                </Button>
+                <Button fx:id="btnSave" layoutX="10.0" layoutY="10.0" mnemonicParsing="false" onAction="#onSaveSongClicked" style="-fx-background-color: #b7e1da; -fx-background-radius: 5;" text="Save" textFill="#5b1e32">
+                    <font>
+                        <Font name="System Bold" size="16.0" />
+                    </font>
+                    <HBox.margin>
+                        <Insets right="41.0" top="10.0" />
+                    </HBox.margin>
+                    <cursor>
+                        <Cursor fx:constant="HAND" />
+                    </cursor>
+                </Button>
+            </children>
+        </HBox>
+        <VBox layoutX="53.0" layoutY="14.0" prefHeight="334.0" prefWidth="190.0">
+            <children>
+                <Label text="New/Edit Song" textFill="#b7e1da">
+                    <font>
+                        <Font name="System Bold" size="24.0" />
+                    </font>
+                    <VBox.margin>
+                        <Insets bottom="25.0" top="15.0" />
+                    </VBox.margin>
+                </Label>
+                <Label layoutX="10.0" layoutY="10.0" text="Title" textFill="#b7e1da">
+                    <font>
+                        <Font name="System Italic" size="18.0" />
+                    </font>
+                    <VBox.margin>
+                        <Insets />
+                    </VBox.margin>
+                </Label>
+                <Label layoutX="10.0" layoutY="45.0" text="Artist" textFill="#b7e1da">
+                    <font>
+                        <Font name="System Italic" size="18.0" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="25.0" />
+                    </VBox.margin>
+                </Label>
+                <Label layoutX="10.0" layoutY="72.0" text="Category" textFill="#b7e1da">
+                    <font>
+                        <Font name="System Italic" size="18.0" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="25.0" />
+                    </VBox.margin>
+                </Label>
+                <Label layoutX="10.0" layoutY="100.0" text="Time" textFill="#b7e1da">
+                    <font>
+                        <Font name="System Italic" size="18.0" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="25.0" />
+                    </VBox.margin>
+                </Label>
+                <Label layoutX="10.0" layoutY="127.0" text="File" textFill="#b7e1da">
+                    <font>
+                        <Font name="System Italic" size="18.0" />
+                    </font>
+                    <VBox.margin>
+                        <Insets top="25.0" />
+                    </VBox.margin>
+                </Label>
+            </children>
+        </VBox>
+        <VBox layoutX="187.0" layoutY="96.0" prefHeight="138.0" prefWidth="360.0">
+            <children>
+                <TextField fx:id="txtTitle" style="-fx-background-color: #5B1E32; -fx-background-radius: 15;" stylesheets="@NewSong.css">
+                    <VBox.margin>
+                        <Insets />
+                    </VBox.margin>
+                    <cursor>
+                        <Cursor fx:constant="TEXT" />
+                    </cursor>
+                </TextField>
+                <TextField fx:id="txtArtist" layoutX="10.0" layoutY="10.0" style="-fx-background-color: #5B1E32; -fx-background-radius: 15;" stylesheets="@NewSong.css">
+                    <VBox.margin>
+                        <Insets top="25.0" />
+                    </VBox.margin>
+                    <cursor>
+                        <Cursor fx:constant="TEXT" />
+                    </cursor>
+                </TextField>
+                <ComboBox fx:id="cmbbCategory" prefHeight="26.0" prefWidth="390.0" style="-fx-background-radius: 15; -fx-background-color: #5B1E32;" stylesheets="@NewSong.css">
+                    <VBox.margin>
+                        <Insets top="25.0" />
+                    </VBox.margin>
+                    <cursor>
+                        <Cursor fx:constant="HAND" />
+                    </cursor>
+                </ComboBox>
+            </children>
+        </VBox>
+        <VBox layoutX="187.0" layoutY="247.0" prefHeight="27.0" prefWidth="116.0">
+            <children>
+                <TextField fx:id="txtTime" prefHeight="18.0" prefWidth="116.0" style="-fx-background-color: #5B1E32; -fx-background-radius: 15;" stylesheets="@NewSong.css">
+                    <cursor>
+                        <Cursor fx:constant="TEXT" />
+                    </cursor></TextField>
+            </children>
+        </VBox>
+        <VBox layoutX="187.0" layoutY="302.0" prefHeight="27.0" prefWidth="265.0">
+            <children>
+                <TextField fx:id="txtFile" prefHeight="26.0" prefWidth="261.0" style="-fx-background-color: #5B1E32; -fx-background-radius: 15;" stylesheets="@NewSong.css">
+                    <cursor>
+                        <Cursor fx:constant="TEXT" />
+                    </cursor></TextField>
+            </children>
+        </VBox>
+        <VBox layoutX="463.0" layoutY="296.0" prefHeight="38.0" prefWidth="100.0">
+            <children>
+                <Button fx:id="btnChoose" mnemonicParsing="false" onAction="#onChooseClicked" style="-fx-background-color: #613849; -fx-background-radius: 5;" text="Choose..." textFill="#b7e1da">
+                    <font>
+                        <Font name="System Bold" size="15.0" />
+                    </font>
+                    <cursor>
+                        <Cursor fx:constant="HAND" />
+                    </cursor>
+                </Button>
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

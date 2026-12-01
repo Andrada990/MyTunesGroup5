@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="900.0" prefWidth="1440.0" style="-fx-background-color: #351E28;" stylesheets="@Tables.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dk.sea.mytunesgroup5.GUI.HelloController">
+<BorderPane prefHeight="900.0" prefWidth="1440.0" style="-fx-background-color: #351E28;" stylesheets="@Tables.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dk.sea.mytunesgroup5.GUI.MyTunesController">
    <top>
       <HBox alignment="CENTER" prefHeight="90.0" spacing="12.0" style="-fx-background-color: #5B1E32;">
          <padding><Insets left="20.0" right="20.0" /></padding>
@@ -37,7 +37,7 @@
             <Slider fx:id="volumeSlider" min="0.0" max="1.0" value="0.5" prefWidth="90.0" />
             <Region HBox.hgrow="ALWAYS" />
             <TextField fx:id="txtFilter" prefHeight="30.0" prefWidth="220.0" promptText="Filter by title or artist..." style="-fx-background-color: #351E28; -fx-text-fill: #B7E1DA; -fx-background-radius: 15;" />
-            <Button prefHeight="30.0" style="-fx-background-color: #B7E1DA; -fx-background-radius: 15;" text="Filter" textFill="#5b1e32"><font><Font name="Century Gothic Bold" size="12.0" /></font></Button>
+            <Button fx:id="btnFilter" prefHeight="30.0" style="-fx-background-color: #B7E1DA; -fx-background-radius: 15;" text="Filter" textFill="#5b1e32"><font><Font name="Century Gothic Bold" size="12.0" /></font></Button>
          </children>
       </HBox>
    </top>
@@ -89,6 +89,9 @@
                </children>
             </VBox>
             <VBox alignment="CENTER" />
+               <Button fx:id="btnAddSongToPlaylist" onAction="#onAddSongToPlaylistClicked" style="-fx-background-color: #B7E1DA; -fx-background-radius: 5;" text="←" textFill="#5b1e32">
+                  <font><Font name="System Bold" size="18.0" /></font>
+               </Button>
             <VBox prefHeight="764.0" prefWidth="764.0" spacing="10.0" style="-fx-background-color: #B7E1DA; -fx-background-radius: 15;" HBox.hgrow="ALWAYS">
                <padding><Insets bottom="12.0" left="12.0" right="12.0" top="12.0" /></padding>
                <children>

@@ -1,0 +1,10 @@
+#txtTitle,
+#txtArtist,
+#txtTime,
+#txtFile {
+    -fx-text-fill: #B7E1DA;
+}
+#cmbbCategory,
+#cmbbCategory .list-cell {
+    -fx-text-fill: #B7E1DA;
+}
