@@ -21,15 +21,26 @@ public class PlaylistManager {
 
     }
 
-public List<Song> getSongsForPlaylist(Playlist playlist) throws MediaPlayerException{
-       List <Song> songs = playlistDAO.getSongsForPlaylist(playlist.getId());
-       playlist.setSongs(songs);
-       return songs;
-}
-
-public void addSongToPlaylist(Playlist playlist, Song song) throws MediaPlayerException{
-        playlistDAO.addSongToPlaylist(playlist.getId(), song.getId());
-        playlist.getSongs().add(song);
+    public List<Song> getSongsForPlaylist(Playlist playlist) throws MediaPlayerException{
+        public List<Song> getSongsForPlaylist(Playlist playlist) throws MediaPlayerException{
+            List <Song> songs = playlistDAO.getSongsForPlaylist(playlist.getId());
+            playlist.setSongs(songs);
+            return songs;
+        }
     }
-}
 
+    public void addSongToPlaylist(Playlist playlist, Song song) throws MediaPlayerException{
+        public void addSongToPlaylist(Playlist playlist, Song song) throws MediaPlayerException{
+            playlistDAO.addSongToPlaylist(playlist.getId(), song.getId());
+            playlist.getSongs().add(song);
+        }
+
+        public void removeSongFromPlaylist(Playlist playlist, Song song) throws MediaPlayerException {
+            playlistDAO.removeSongFromPlaylist(playlist.getId(), song.getId());
+            playlist.getSongs().remove(song);
+        }
+
+        public void deletePlaylist(Playlist playlist) throws MediaPlayerException {
+            playlistDAO.deletePlaylist(playlist.getId());
+        }
+    }
