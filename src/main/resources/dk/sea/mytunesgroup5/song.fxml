@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="434.0" prefWidth="600.0" style="-fx-background-color: #351E28; -fx-border-style: solid; -fx-border-width: 10; -fx-border-color: #B7E1DA;" styleClass="@NewSong.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dk.sea.mytunesgroup5.GUI.MyTunesController">
+<AnchorPane prefHeight="434.0" prefWidth="600.0" style="-fx-background-color: #351E28; -fx-border-style: solid; -fx-border-width: 10; -fx-border-color: #B7E1DA;" styleClass="@NewSong.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dk.sea.mytunesgroup5.GUI.SongDialogController">
     <children>
         <HBox layoutX="107.0" layoutY="390.0" prefHeight="71.0" prefWidth="579.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
             <children>
@@ -121,7 +121,7 @@
         </VBox>
         <VBox layoutX="187.0" layoutY="247.0" prefHeight="27.0" prefWidth="116.0">
             <children>
-                <TextField fx:id="txtTime" prefHeight="18.0" prefWidth="116.0" style="-fx-background-color: #5B1E32; -fx-background-radius: 15;" stylesheets="@NewSong.css">
+                <TextField fx:id="txtDuration" prefHeight="18.0" prefWidth="116.0" style="-fx-background-color: #5B1E32; -fx-background-radius: 15;" stylesheets="@NewSong.css">
                     <cursor>
                         <Cursor fx:constant="TEXT" />
                     </cursor></TextField>

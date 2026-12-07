@@ -17,30 +17,29 @@ public class PlaylistManager {
     public Playlist createPlaylist(String title) throws MediaPlayerException {
         if (title == null || title.trim().isEmpty()) {
             throw new MediaPlayerException("Playlist title can not be empty");
-        } return playlistDAO.createPlaylist(title.trim());
+        }
+        return playlistDAO.createPlaylist(title.trim());
 
     }
 
-    public List<Song> getSongsForPlaylist(Playlist playlist) throws MediaPlayerException{
-        public List<Song> getSongsForPlaylist(Playlist playlist) throws MediaPlayerException{
-            List <Song> songs = playlistDAO.getSongsForPlaylist(playlist.getId());
-            playlist.setSongs(songs);
-            return songs;
-        }
+    public List<Song> getSongsForPlaylist(Playlist playlist) throws MediaPlayerException {
+        List<Song> songs = playlistDAO.getSongsForPlaylist(playlist.getId());
+        playlist.setSongs(songs);
+        return songs;
     }
 
-    public void addSongToPlaylist(Playlist playlist, Song song) throws MediaPlayerException{
-        public void addSongToPlaylist(Playlist playlist, Song song) throws MediaPlayerException{
-            playlistDAO.addSongToPlaylist(playlist.getId(), song.getId());
-            playlist.getSongs().add(song);
-        }
 
-        public void removeSongFromPlaylist(Playlist playlist, Song song) throws MediaPlayerException {
-            playlistDAO.removeSongFromPlaylist(playlist.getId(), song.getId());
-            playlist.getSongs().remove(song);
-        }
-
-        public void deletePlaylist(Playlist playlist) throws MediaPlayerException {
-            playlistDAO.deletePlaylist(playlist.getId());
-        }
+    public void addSongToPlaylist(Playlist playlist, Song song) throws MediaPlayerException {
+        playlistDAO.addSongToPlaylist(playlist.getId(), song.getId());
+        playlist.getSongs().add(song);
     }
+
+    public void removeSongFromPlaylist(Playlist playlist, Song song) throws MediaPlayerException {
+        playlistDAO.removeSongFromPlaylist(playlist.getId(), song.getId());
+        playlist.getSongs().remove(song);
+    }
+
+    public void deletePlaylist(Playlist playlist) throws MediaPlayerException {
+        playlistDAO.deletePlaylist(playlist.getId());
+    }
+}
