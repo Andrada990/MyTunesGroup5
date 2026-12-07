@@ -95,4 +95,45 @@ public class PlaylistDAO {
         }
     }
 
+    public void removeSongFromPlaylist(int playlistId, int songId) throws MediaPlayerException {
+        String sql = " DELETE FROM PlaylistSong WHERE PlaylistId = ? AND SongId = ?";
+
+        try(Connection conn = dbConnector.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, playlistId);
+            stmt.setInt(2, songId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new MediaPlayerException (" Could not remove song from playlist", e);
+        }
+
+    }
+
+    public void deletePlaylist(int playlistId) throws MediaPlayerException {
+        String deleteLinks = "DELETE FROM PlaylistSong WHERE PlaylistId = ?";
+        String deletePlaylist = "DELETE FROM Playlist WHERE Id = ?";
+
+        try(Connection conn = dbConnector.getConnection()){
+            conn.setAutoCommit(false);
+            try(PreparedStatement linkStmt = conn.prepareStatement(deleteLinks);
+                PreparedStatement playlistStmt = conn.prepareStatement(deletePlaylist)) {
+
+                linkStmt.setInt(1, playlistId);
+                linkStmt.executeUpdate();
+
+                playlistStmt.setInt(1, playlistId);
+                playlistStmt.executeUpdate();
+
+                conn.commit();
+            } catch (SQLException e){
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e){
+            throw new MediaPlayerException("Could not delete playlist", e);
+
+        }
+    }
+
 }
