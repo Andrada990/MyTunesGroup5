@@ -10,12 +10,19 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaException;
 import javafx.scene.media.MediaPlayer;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+import javafx.stage.Window;
 import javafx.util.Duration;
 import java.io.File;
 import java.net.URL;
@@ -27,11 +34,11 @@ import java.util.logging.Logger;
 
 public class MyTunesController implements Initializable {
 
-    public TableColumn colPlaylistName;
-    public TableColumn colPlaylistSong;
-    public TableColumn colPlaylistTime;
-    public ListView lstPlaylistSongs;
-    public Label lblPlaylistName;
+    @FXML public TableColumn colPlaylistName;
+    @FXML public TableColumn colPlaylistSong;
+    @FXML public TableColumn colPlaylistTime;
+    @FXML public ListView lstPlaylistSongs;
+    @FXML public Label lblPlaylistName;
     @FXML private Label lblCurrentTime;
     @FXML private Label lblTotalTime;
     @FXML private Label lblTitle;
@@ -47,8 +54,8 @@ public class MyTunesController implements Initializable {
     @FXML private Label lblSongCount;
     @FXML private Button btnPlay;
     @FXML private Button btnMute;
-    @FXML
-    private Slider volumeSlider;
+    @FXML private TextField txtFile;
+    @FXML private Slider volumeSlider;
     private Song currentSong;
     private final PlaylistManager playlistManager = new PlaylistManager();
     private final SongManager sm = new SongManager();
@@ -65,68 +72,95 @@ public class MyTunesController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        colPlaylistName.setCellValueFactory(new PropertyValueFactory<>("name"));
-        colPlaylistSong.setCellValueFactory(new PropertyValueFactory<>("songCount"));
-        colPlaylistTime.setCellValueFactory(new PropertyValueFactory<>("totalTime"));
+        if (colPlaylistName != null) {
+            colPlaylistName.setCellValueFactory(new PropertyValueFactory<>("name"));
+        }
+        if (colPlaylistName != null) {
+            colPlaylistSong.setCellValueFactory(new PropertyValueFactory<>("songCount"));
+        }
+            if (colPlaylistName != null) {
+                colPlaylistTime.setCellValueFactory(new PropertyValueFactory<>("totalTime"));
+            }
 
         try{
             allPlaylists.setAll(playlistManager.getAllPlaylists());
         } catch (MediaPlayerException e){
             throw new RuntimeException(e);
         }
-        tblPlaylist.setItems(allPlaylists);
+        if (tblPlaylist != null){
+            tblPlaylist.setItems(allPlaylists);
+        }
 
-        lstPlaylistSongs.setItems(playlistSongs);
-
-        tblPlaylist.getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, selectedPlaylist) ->{
-            if(selectedPlaylist != null) {
-                lblPlaylistName.setText(selectedPlaylist.getName());
-                try {
-                    playlistSongs.setAll(playlistManager.getSongsForPlaylist(selectedPlaylist));
-                    tblPlaylist.refresh();
-                } catch (MediaPlayerException e) {
-                    new Alert(Alert.AlertType.ERROR, "Could not load songs: " + e.getMessage()).show();
+        if (tblPlaylist != null) {
+            lstPlaylistSongs.setItems(playlistSongs);
+        }
+        if (tblPlaylist != null) {
+            tblPlaylist.getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, selectedPlaylist) -> {
+                if (selectedPlaylist != null) {
+                    lblPlaylistName.setText(selectedPlaylist.getName());
+                    try {
+                        playlistSongs.setAll(playlistManager.getSongsForPlaylist(selectedPlaylist));
+                        tblPlaylist.refresh();
+                    } catch (MediaPlayerException e) {
+                        new Alert(Alert.AlertType.ERROR, "Could not load songs: " + e.getMessage()).show();
+                    }
                 }
-            }
-        });
+            });
+        }
 
 
-
-        colTitle.setCellValueFactory(new PropertyValueFactory<>("title"));
-        colArtist.setCellValueFactory(new PropertyValueFactory<>("artist"));
-        colCategory.setCellValueFactory(new PropertyValueFactory<>("category"));
-        colDuration.setCellValueFactory(new PropertyValueFactory<>("duration"));
+        if (colTitle != null) {
+            colTitle.setCellValueFactory(new PropertyValueFactory<>("title"));
+        }
+        if (colArtist != null) {
+            colArtist.setCellValueFactory(new PropertyValueFactory<>("artist"));
+        }
+        if (colCategory != null) {
+            colCategory.setCellValueFactory(new PropertyValueFactory<>("category"));
+        }
+        if (colDuration != null) {
+            colDuration.setCellValueFactory(new PropertyValueFactory<>("duration"));
+        }
 
         try {
             allSongs.setAll(sm.getAllSongs());
         } catch (MediaPlayerException e) {
             throw new RuntimeException(e);
         }
-
-        tblSongs.setItems(allSongs);
-        lblSongCount.setText(allSongs.size() + " songs");
+        if (tblPlaylist != null) {
+            tblSongs.setItems(allSongs);
+        }
+        if (lblSongCount != null) {
+            lblSongCount.setText(allSongs.size() + " songs");
+        }
 
 
 
         //changes the volume by using the slider
-        volumeSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
-            double volume = newVal.doubleValue();
-            if (mediaPlayer != null) {
-                mediaPlayer.setVolume(newVal.doubleValue());
-            }
-            if(volume == 0){
-                btnMute.setText("\uD83D\uDD07");
-            } else {
-                btnMute.setText("\uD83D\uDD0A");
-            }
-        });
-
-        tblSongs.setItems(allSongs);
-        lblSongCount.setText(allSongs.size() + "songs");
-
-        txtFilter.textProperty().addListener((obs, oldText, newText) -> {
-            applyFilter(newText);
-        });
+        if (volumeSlider != null){
+            volumeSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+                double volume = newVal.doubleValue();
+                if (mediaPlayer != null) {
+                    mediaPlayer.setVolume(newVal.doubleValue());
+                }
+                if(volume == 0){
+                    btnMute.setText("\uD83D\uDD07");
+                } else {
+                    btnMute.setText("\uD83D\uDD0A");
+                }
+            });
+        }
+        if (tblSongs != null){
+            tblSongs.setItems(allSongs);
+        }
+        if (lblSongCount != null){
+            lblSongCount.setText(allSongs.size() + "songs");
+        }
+        if (txtFilter != null){
+            txtFilter.textProperty().addListener((obs, oldText, newText) -> {
+                applyFilter(newText);
+            });
+        }
     }
 
     private void applyFilter(String query) {
@@ -258,35 +292,74 @@ public class MyTunesController implements Initializable {
     }
 
     public void onNewPlaylistClicked(ActionEvent actionEvent) {
-            TextInputDialog dialog = new TextInputDialog();
-            dialog.setTitle("New Playlist");
-            dialog.setHeaderText("Enter playlist name:");
-
-            dialog.showAndWait().ifPresent(name -> {
-                if(!name.trim().isEmpty()){
-                    Playlist newPlaylist = null;
-                    try {
-                        newPlaylist = playlistManager.createPlaylist(name.trim());
-                    } catch (MediaPlayerException e) {
-                        throw new RuntimeException(e);
-                    }
-                    allPlaylists.add(newPlaylist);
-                }
-
-            });
-
+        try {
+            URL fxmlUrl = getClass().getResource("/dk/sea/mytunesgroup5/playlist.fxml");
+            if (fxmlUrl == null) {
+                System.err.println("Cannot find playlist.fxml file!");
+                return;
+            }
+            Parent root = FXMLLoader.load(fxmlUrl);
+            Stage stage = new Stage();
+            stage.setTitle("New Playlist");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public void onDeleteSongFromPlaylistClicked(ActionEvent actionEvent) {
     }
 
     public void onNewSongClicked(ActionEvent actionEvent) {
+        try {
+            URL fxmlUrl = getClass().getResource("/dk/sea/mytunesgroup5/song.fxml");
+            if (fxmlUrl == null) {
+                System.err.println("Cannot find song.fxml file!");
+                return;
+            }
+            Parent root = FXMLLoader.load(fxmlUrl);
+            Stage stage = new Stage();
+            stage.setTitle("New Song");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public void onEditPlaylistClicked(ActionEvent actionEvent) {
+        try {
+            URL fxmlUrl = getClass().getResource("/dk/sea/mytunesgroup5/playlist.fxml");
+            if (fxmlUrl == null) {
+                System.err.println("Cannot find playlist.fxml file!");
+                return;
+            }
+            Parent root = FXMLLoader.load(fxmlUrl);
+            Stage stage = new Stage();
+            stage.setTitle("Edit Playlist");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public void onEditSongClicked(ActionEvent actionEvent) {
+        try {
+            URL fxmlUrl = getClass().getResource("/dk/sea/mytunesgroup5/song.fxml");
+            if (fxmlUrl == null) {
+                System.err.println("Cannot find song.fxml file!");
+                return;
+            }
+            Parent root = FXMLLoader.load(fxmlUrl);
+            Stage stage = new Stage();
+            stage.setTitle("Edit Song");
+            stage.setScene(new Scene(root));
+            stage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public void onDeletePlaylistClicked(ActionEvent actionEvent) {
@@ -357,18 +430,35 @@ public class MyTunesController implements Initializable {
     }
 
     public void onCancelPlaylistClicked(ActionEvent actionEvent) {
+        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
+        stage.close();
     }
 
     public void onSavePlaylistClicked(ActionEvent actionEvent) {
     }
 
     public void onCancelSongClicked(ActionEvent actionEvent) {
+        Stage stage = (Stage) ((Node) actionEvent.getSource()).getScene().getWindow();
+        stage.close();
     }
 
     public void onSaveSongClicked(ActionEvent actionEvent) {
     }
 
     public void onChooseClicked(ActionEvent actionEvent) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Choose an audio file!");
+
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Audio Files", "*.mp3", "*.wav")
+        );
+
+        Window owner = ((Node) actionEvent.getSource()).getScene().getWindow();
+        File selectedFile = fileChooser.showOpenDialog(owner);
+
+        if (selectedFile != null) {
+            txtFile.setText(selectedFile.getAbsolutePath());
+        }
     }
 
     public void onAddSongToPlaylistClicked(ActionEvent actionEvent) {

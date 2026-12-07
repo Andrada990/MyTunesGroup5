@@ -31,10 +31,10 @@
             </VBox>
             <Region HBox.hgrow="ALWAYS" />
             <Label fx:id="lblCurrentTime" text="&lt;CurrentTime&gt;" textFill="#b7e1da" />
-            <Slider prefWidth="240.0" HBox.hgrow="SOMETIMES" />
+            <Slider fx:id="sldrTime" prefWidth="240.0" HBox.hgrow="SOMETIMES" />
             <Label fx:id="lblTotalTime" text="&lt;TotalTime&gt;" textFill="#b7e1da" />
             <Button fx:id="btnMute" onAction="#onMuteClicked" style="-fx-background-color: transparent;" text="🔊" textFill="#b7e1da"><font><Font size="18.0" /></font></Button>
-            <Slider fx:id="volumeSlider" min="0.0" max="1.0" value="0.5" prefWidth="90.0" />
+            <Slider fx:id="volumeSlider" max="1.0" min="0.0" prefWidth="90.0" value="0.5" />
             <Region HBox.hgrow="ALWAYS" />
             <TextField fx:id="txtFilter" prefHeight="30.0" prefWidth="220.0" promptText="Filter by title or artist..." style="-fx-background-color: #351E28; -fx-text-fill: #B7E1DA; -fx-background-radius: 15;" />
             <Button fx:id="btnFilter" prefHeight="30.0" style="-fx-background-color: #B7E1DA; -fx-background-radius: 15;" text="Filter" textFill="#5b1e32"><font><Font name="Century Gothic Bold" size="12.0" /></font></Button>
@@ -104,7 +104,7 @@
                   </HBox>
                   <TableView fx:id="tblSongs" VBox.vgrow="ALWAYS">
                      <columns>
-                        <TableColumn fx:id = "colTitle" prefWidth="200.0" text="Title" />
+                        <TableColumn fx:id="colTitle" prefWidth="200.0" text="Title" />
                         <TableColumn fx:id="colArtist" prefWidth="150.0" text="Artist" />
                         <TableColumn fx:id="colCategory" prefWidth="120.0" text="Category" />
                         <TableColumn fx:id="colDuration" prefWidth="80.0" text="Time" />
