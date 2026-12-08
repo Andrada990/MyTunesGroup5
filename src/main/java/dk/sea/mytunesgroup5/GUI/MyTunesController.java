@@ -32,27 +32,48 @@ import java.util.logging.Logger;
 
 public class MyTunesController implements Initializable {
 
-    @FXML private TableColumn<Playlist, String> colPlaylistName;
-    @FXML private TableColumn<Playlist, Integer> colPlaylistSong;
-    @FXML private TableColumn<Playlist, String> colPlaylistTime;
-    @FXML private ListView<Song> lstPlaylistSongs;
-    @FXML private Label lblPlaylistName;
-    @FXML private Slider timeSlider;
-    @FXML private Label lblCurrentTime;
-    @FXML private Label lblTotalTime;
-    @FXML private Label lblTitle;
-    @FXML private Label lblArtist;
-    @FXML private TextField txtFilter;
-    @FXML private TableColumn<Song, String> colTitle;
-    @FXML private TableColumn<Song, String> colArtist;
-    @FXML private TableColumn<Song, String> colCategory;
-    @FXML private TableColumn<Song, String> colDuration;
-    @FXML private TableView<Song> tblSongs;
-    @FXML private TableView<Playlist> tblPlaylist;
-    @FXML private Label lblSongCount;
-    @FXML private Button btnPlay;
-    @FXML private Button btnMute;
-    @FXML private Slider volumeSlider;
+    @FXML
+    private TableColumn<Playlist, String> colPlaylistName;
+    @FXML
+    private TableColumn<Playlist, Integer> colPlaylistSong;
+    @FXML
+    private TableColumn<Playlist, String> colPlaylistTime;
+    @FXML
+    private ListView<Song> lstPlaylistSongs;
+    @FXML
+    private Label lblPlaylistName;
+    @FXML
+    private Slider timeSlider;
+    @FXML
+    private Label lblCurrentTime;
+    @FXML
+    private Label lblTotalTime;
+    @FXML
+    private Label lblTitle;
+    @FXML
+    private Label lblArtist;
+    @FXML
+    private TextField txtFilter;
+    @FXML
+    private TableColumn<Song, String> colTitle;
+    @FXML
+    private TableColumn<Song, String> colArtist;
+    @FXML
+    private TableColumn<Song, String> colCategory;
+    @FXML
+    private TableColumn<Song, String> colDuration;
+    @FXML
+    private TableView<Song> tblSongs;
+    @FXML
+    private TableView<Playlist> tblPlaylist;
+    @FXML
+    private Label lblSongCount;
+    @FXML
+    private Button btnPlay;
+    @FXML
+    private Button btnMute;
+    @FXML
+    private Slider volumeSlider;
     private Song currentSong;
     private final PlaylistManager playlistManager = new PlaylistManager();
     private final SongManager sm = new SongManager();
@@ -64,7 +85,6 @@ public class MyTunesController implements Initializable {
     private List<Song> queue = new ArrayList<>();
     private int queueIndex = -1;
     private boolean preferPlaylistList = false;
-
 
 
     @Override
@@ -83,8 +103,8 @@ public class MyTunesController implements Initializable {
 
         lstPlaylistSongs.setItems(playlistSongs);
 
-        tblPlaylist.getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, selectedPlaylist) ->{
-            if(selectedPlaylist != null) {
+        tblPlaylist.getSelectionModel().selectedItemProperty().addListener((obs, oldPlaylist, selectedPlaylist) -> {
+            if (selectedPlaylist != null) {
                 lblPlaylistName.setText(selectedPlaylist.getName());
                 try {
                     playlistSongs.setAll(playlistManager.getSongsForPlaylist(selectedPlaylist));
@@ -94,7 +114,6 @@ public class MyTunesController implements Initializable {
                 }
             }
         });
-
 
 
         colTitle.setCellValueFactory(new PropertyValueFactory<>("title"));
@@ -109,15 +128,14 @@ public class MyTunesController implements Initializable {
         }
 
         tblSongs.setItems(allSongs);
-        lblSongCount.setText(allSongs.size() +  "songs");
-
+        lblSongCount.setText(allSongs.size() + "songs");
 
 
         //changes the volume by using the slider
         volumeSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
             double volume = newVal.doubleValue();
             mediaManager.setVolume(volume);
-            if(volume == 0){
+            if (volume == 0) {
                 btnMute.setText("\uD83D\uDD07");
             } else {
                 btnMute.setText("\uD83D\uDD0A");
@@ -128,21 +146,21 @@ public class MyTunesController implements Initializable {
 
         lstPlaylistSongs.setOnMouseClicked(e -> {
             preferPlaylistList = true;
-            if(e.getClickCount() == 2){
+            if (e.getClickCount() == 2) {
                 playFrom(playlistSongs, lstPlaylistSongs.getSelectionModel().getSelectedIndex());
             }
         });
 
         tblSongs.setOnMouseClicked(e -> {
             preferPlaylistList = false;
-            if(e.getClickCount() == 2) {
+            if (e.getClickCount() == 2) {
                 playFrom(tblSongs.getItems(), tblSongs.getSelectionModel().getSelectedIndex());
             }
         });
     }
 
     private void playFrom(List<Song> source, int index) {
-        if(index < 0 || index >= source.size()) return;
+        if (index < 0 || index >= source.size()) return;
         queue = new ArrayList<>(source);
         queueIndex = index;
         currentSong = queue.get(index);
@@ -153,13 +171,13 @@ public class MyTunesController implements Initializable {
     private void applyFilter(String query) {
         String search = (query == null) ? "" : query.toLowerCase().trim(); //turn the input into an empty string if it's null
         //restores the unfiltered list
-        if(search.isEmpty()){
+        if (search.isEmpty()) {
             tblSongs.setItems(allSongs);
             lblSongCount.setText(allSongs.size() + " songs");
             return;
         }
         ObservableList<Song> matchingSongs = FXCollections.observableArrayList();
-        for(Song song : allSongs){
+        for (Song song : allSongs) {
             boolean matchesTitle = song.getTitle() != null && song.getTitle().toLowerCase().contains(search);
             boolean matchesArtist = song.getArtist() != null && song.getArtist().toLowerCase().contains(search);
 
@@ -173,12 +191,12 @@ public class MyTunesController implements Initializable {
 
     private void playSong(Song song) {
         if (song == null) return;
-        try{
-            mediaManager.playSong(song, volumeSlider.getValue(), this :: onNextClicked);
+        try {
+            mediaManager.playSong(song, volumeSlider.getValue(), this::onNextClicked);
             bindPlayerToGUI();
             lblTitle.setText(song.getTitle());
             lblArtist.setText(song.getArtist());
-        } catch (MediaPlayerException mpe){
+        } catch (MediaPlayerException mpe) {
             Logger.getLogger(MyTunesController.class.getName()).log(Level.SEVERE, null, mpe);
             new Alert(Alert.AlertType.ERROR, song.getFilePath() + String.format("%n") + mpe.getMessage()).show();
 
@@ -189,7 +207,7 @@ public class MyTunesController implements Initializable {
 
     private void bindPlayerToGUI() {
         MediaPlayer player = mediaManager.getMediaPlayer();
-        if(player == null) return;
+        if (player == null) return;
         lblCurrentTime.textProperty().bind(
                 new StringBinding() {
                     {
@@ -229,24 +247,20 @@ public class MyTunesController implements Initializable {
     }
 
 
-
-
     public void onPreviousClicked() {
-        if(queue.isEmpty()) return;
-        playFrom(queue, (queueIndex -1 + queue.size()) % queue.size());
+        if (queue.isEmpty()) return;
+        playFrom(queue, (queueIndex - 1 + queue.size()) % queue.size());
     }
 
 
-
     public void onNextClicked() {
-        if(queue.isEmpty()) return;
-        playFrom(queue, (queueIndex +1 ) % queue.size());
-        }
-
+        if (queue.isEmpty()) return;
+        playFrom(queue, (queueIndex + 1) % queue.size());
+    }
 
 
     public void onMuteClicked() {
-        if(volumeSlider.getValue() > 0){
+        if (volumeSlider.getValue() > 0) {
             //saves the current volume and mutes
             previousVolume = volumeSlider.getValue();
             volumeSlider.setValue(0);
@@ -259,21 +273,24 @@ public class MyTunesController implements Initializable {
     }
 
     public void onNewPlaylistClicked() {
-            TextInputDialog dialog = new TextInputDialog();
-            dialog.setTitle("New Playlist");
-            dialog.setHeaderText("Enter playlist name:");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/dk/sea/mytunesgroup5/playlist.fxml"));
+            Parent root = loader.load();
 
-        dialog.showAndWait().ifPresent(name -> {
-            if (!name.trim().isEmpty()) {
-                try {
-                    Playlist newPlaylist = playlistManager.createPlaylist(name.trim());
-                    allPlaylists.add(newPlaylist);
-                } catch (MediaPlayerException e) {
-                    new Alert(Alert.AlertType.ERROR,
-                            "Could not create a new playlist: " + e.getMessage()).show();
-                }
+            Stage stage = new Stage();
+            stage.setTitle("New Playlist");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(tblPlaylist.getScene().getWindow());
+            stage.setScene(new Scene(root));
+            stage.showAndWait();
+
+            Playlist created = loader.<PlaylistController>getController().getResult();
+            if (created != null) {
+                allPlaylists.add(created);
             }
-        });
+        } catch (IOException e) {
+            new Alert(Alert.AlertType.ERROR, "Could not open the playlist window: " + e.getMessage()).show();
+        }
 
     }
 
@@ -297,7 +314,7 @@ public class MyTunesController implements Initializable {
     }
 
     public void onNewSongClicked() {
-        try{
+        try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/dk/sea/mytunesgroup5/song.fxml"));
 
             Parent root = loader.load();
@@ -309,11 +326,11 @@ public class MyTunesController implements Initializable {
             stage.showAndWait();
 
             Song created = loader.<SongController>getController().getResult();
-            if(created != null) {
+            if (created != null) {
                 allSongs.add(created);
                 lblSongCount.setText(allSongs.size() + " songs");
             }
-        } catch (IOException e){
+        } catch (IOException e) {
             new Alert(Alert.AlertType.ERROR,
                     "Could not open the song window: " + e.getMessage()).show();
 
@@ -322,26 +339,30 @@ public class MyTunesController implements Initializable {
 
     public void onEditPlaylistClicked() {
         Playlist selectedPlaylist = tblPlaylist.getSelectionModel().getSelectedItem();
-        if(selectedPlaylist == null) return;
+        if (selectedPlaylist == null) return;
 
-        TextInputDialog dialog = new TextInputDialog(selectedPlaylist.getName());
-        dialog.setTitle("Edit Playlist");
-        dialog.setHeaderText("Enter the new playlist name");
-        dialog.showAndWait().ifPresent(name -> {
-            try {
-                playlistManager.renamePlaylist(selectedPlaylist, name);
-                tblPlaylist.refresh();
-                lblPlaylistName.setText(selectedPlaylist.getName());
-            } catch (MediaPlayerException e) {
-                new Alert(Alert.AlertType.ERROR,
-                        "Could not rename playlist: " + e.getMessage()).show();
-            }
-        });
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/dk/sea/mytunesgroup5/playlist.fxml"));
+            Parent root = loader.load();
+            loader.<PlaylistController>getController().setPlaylist(selectedPlaylist);
+
+            Stage stage = new Stage();
+            stage.setTitle("Edit Playlist");
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(tblPlaylist.getScene().getWindow());
+            stage.setScene(new Scene(root));
+            stage.showAndWait();
+
+            tblPlaylist.refresh();
+            lblPlaylistName.setText(selectedPlaylist.getName());
+        } catch (IOException e) {
+            new Alert(Alert.AlertType.ERROR, "Could not open the playlist window: " + e.getMessage()).show();
+        }
     }
 
     public void onEditSongClicked() {
         Song selectedSong = tblSongs.getSelectionModel().getSelectedItem();
-        if(selectedSong == null) return;
+        if (selectedSong == null) return;
 
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/dk/sea/mytunesgroup5/song.fxml"));
@@ -362,7 +383,7 @@ public class MyTunesController implements Initializable {
                 lblTitle.setText(selectedSong.getTitle());
                 lblArtist.setText(selectedSong.getArtist());
             }
-        } catch (IOException e){
+        } catch (IOException e) {
             new Alert(Alert.AlertType.ERROR,
                     "Could not open the song window: " + e.getMessage()).show();
         }
@@ -370,17 +391,17 @@ public class MyTunesController implements Initializable {
 
     public void onDeletePlaylistClicked() {
         Playlist selectedPlaylist = tblPlaylist.getSelectionModel().getSelectedItem();
-        if(selectedPlaylist == null) return;
+        if (selectedPlaylist == null) return;
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                 "Are you sure you want to delete the playlist?");
         Optional<ButtonType> result = confirm.showAndWait();
-        if(result.isPresent() && result.get() == ButtonType.OK){
-            try{
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            try {
                 playlistManager.deletePlaylist(selectedPlaylist);
                 allPlaylists.remove(selectedPlaylist);
                 playlistSongs.clear();
                 lblPlaylistName.setText("");
-            } catch (MediaPlayerException e){
+            } catch (MediaPlayerException e) {
                 new Alert(Alert.AlertType.ERROR,
                         "Could not delete playlist: " + e.getMessage()).show();
             }
@@ -391,18 +412,18 @@ public class MyTunesController implements Initializable {
 
     public void onDeleteSongClicked() {
         Song selectedSong = tblSongs.getSelectionModel().getSelectedItem();
-        if(selectedSong == null){
+        if (selectedSong == null) {
             return; //nothing selected
         }
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                 "Are you sure you want to delete the song?");
         Optional<ButtonType> result = confirm.showAndWait();
-        if(result.isPresent() && result.get() == ButtonType.OK) {
-            try{
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            try {
                 sm.deleteSong(selectedSong);
 
                 //stops the current audio and clears the title and artist if the deleted song was playing
-                if(selectedSong.equals(currentSong)){
+                if (selectedSong.equals(currentSong)) {
                     mediaManager.stopAndDispose();
                     currentSong = null;
                     btnPlay.setText("▶");
@@ -417,7 +438,7 @@ public class MyTunesController implements Initializable {
                 }
                 tblPlaylist.refresh();
                 lblSongCount.setText(allSongs.size() + " songs");
-            } catch (MediaPlayerException e){
+            } catch (MediaPlayerException e) {
                 Logger.getLogger(MyTunesController.class.getName()).log(Level.SEVERE, null, e);
                 Alert alert = new Alert
                         (Alert.AlertType.ERROR, " Could not delete song " + e.getMessage());
@@ -428,38 +449,38 @@ public class MyTunesController implements Initializable {
 
     public void onPlayClicked() {
         MediaPlayer.Status status = mediaManager.getStatus();
-        if(status == MediaPlayer.Status.PLAYING){
+        if (status == MediaPlayer.Status.PLAYING) {
             mediaManager.pause();
             btnPlay.setText("▶");
             return;
         }
-        if(status == MediaPlayer.Status.PAUSED){
+        if (status == MediaPlayer.Status.PAUSED) {
             mediaManager.resume();
             btnPlay.setText("⏸");
             return;
         }
-        if(preferPlaylistList && lstPlaylistSongs.getSelectionModel().getSelectedIndex() >=0 ) {
+        if (preferPlaylistList && lstPlaylistSongs.getSelectionModel().getSelectedIndex() >= 0) {
             playFrom(playlistSongs, lstPlaylistSongs.getSelectionModel().getSelectedIndex());
-        } else if( !tblSongs.getItems().isEmpty()) {
-            playFrom(tblSongs.getItems(), Math.max(tblSongs.getSelectionModel().getSelectedIndex(), 0 ));
+        } else if (!tblSongs.getItems().isEmpty()) {
+            playFrom(tblSongs.getItems(), Math.max(tblSongs.getSelectionModel().getSelectedIndex(), 0));
         }
 
     }
 
     public void onAddSongToPlaylistClicked() {
-            Playlist selectedPlaylist = tblPlaylist.getSelectionModel().getSelectedItem();
-            Song selectedSong = tblSongs.getSelectionModel().getSelectedItem();
+        Playlist selectedPlaylist = tblPlaylist.getSelectionModel().getSelectedItem();
+        Song selectedSong = tblSongs.getSelectionModel().getSelectedItem();
 
-            if (selectedPlaylist == null || selectedSong == null) return;
+        if (selectedPlaylist == null || selectedSong == null) return;
 
-            try {
-                playlistManager.addSongToPlaylist(selectedPlaylist, selectedSong);
-                playlistSongs.add(selectedSong);
-                tblPlaylist.refresh();
-            } catch (MediaPlayerException e) {
-                new Alert(Alert.AlertType.ERROR, e.getMessage()).show();
-            }
+        try {
+            playlistManager.addSongToPlaylist(selectedPlaylist, selectedSong);
+            playlistSongs.add(selectedSong);
+            tblPlaylist.refresh();
+        } catch (MediaPlayerException e) {
+            new Alert(Alert.AlertType.ERROR, e.getMessage()).show();
         }
+    }
 
     public void onMoveSongUpClicked() {
         moveSelectedSong(-1);
@@ -469,23 +490,22 @@ public class MyTunesController implements Initializable {
         moveSelectedSong(1);
     }
 
-    private void moveSelectedSong(int direction){
+    private void moveSelectedSong(int direction) {
         Playlist selectedPlaylist = tblPlaylist.getSelectionModel().getSelectedItem();
         int index = lstPlaylistSongs.getSelectionModel().getSelectedIndex();
         int newIndex = index + direction;
 
-        if(selectedPlaylist == null || index < 0 || newIndex < 0 || newIndex >= playlistSongs.size()) return;
+        if (selectedPlaylist == null || index < 0 || newIndex < 0 || newIndex >= playlistSongs.size()) return;
 
         Collections.swap(playlistSongs, index, newIndex);
-        try{
+        try {
             playlistManager.saveSongOrder(selectedPlaylist, playlistSongs);
             lstPlaylistSongs.getSelectionModel().select(newIndex);
-        } catch (MediaPlayerException e){
+        } catch (MediaPlayerException e) {
             Collections.swap(playlistSongs, index, newIndex);
             new Alert(Alert.AlertType.ERROR, "Could not move song: " + e.getMessage()).show();
         }
     }
-
 }
 
 
