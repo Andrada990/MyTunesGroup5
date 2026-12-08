@@ -1,7 +1,7 @@
 package dk.sea.mytunesgroup5.BE;
 
 public class Song {
-    private int id;
+    private final int id;
     private String title;
     private String artist;
     private String category;
@@ -18,7 +18,6 @@ public class Song {
     }
 
     public int getId() {return id;}
-    public void setId(int id){this.id = id;}
 
     public String getTitle(){return title;}
     public void setTitle(String title){this.title = title;}

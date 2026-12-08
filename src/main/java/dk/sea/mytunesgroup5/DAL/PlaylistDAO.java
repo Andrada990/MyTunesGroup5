@@ -19,10 +19,6 @@ public class PlaylistDAO {
             ResultSet rs = stmt.executeQuery(sql)){
             while(rs.next()){
                 Playlist playlist = new Playlist(rs.getInt("Id"), rs.getString("Name"));
-                String time = rs.getString("TotalTime");
-                if(time != null){
-                    playlist.setTotalTime(time);
-                }
                 playlists.add(playlist);
             }
             return playlists;
@@ -53,13 +49,15 @@ public class PlaylistDAO {
     }
 
     public void addSongToPlaylist(int playlistId, int songId) throws MediaPlayerException {
-        String sql = "INSERT INTO PlaylistSong (PlaylistId, SongId) VALUES (?, ?)";
+        String sql = "INSERT INTO PlaylistSong (PlaylistId, SongId, Position) " +
+                "SELECT ?, ?, COALESCE(MAX(Position), 0) + 1 FROM PlaylistSong WHERE PlaylistId = ?";
 
         try (Connection conn = dbConnector.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setInt(1, playlistId);
             stmt.setInt(2, songId);
+            stmt.setInt(3, playlistId);
             stmt.executeUpdate();
 
         } catch (SQLException e) {
@@ -67,10 +65,38 @@ public class PlaylistDAO {
         }
     }
 
+    public void saveSongOrder(int playlistId, List<Song> songs) throws MediaPlayerException {
+        String deleteSql = "DELETE FROM PlaylistSong WHERE PlaylistId = ?";
+        String insertSql = "INSERT INTO PlaylistSong (PlaylistId, SongId, Position) VALUES (?, ?, ?)";
+
+        try(Connection conn = dbConnector.getConnection()) {
+            conn.setAutoCommit(false);
+            try(PreparedStatement deleteStmt = conn.prepareStatement(deleteSql);
+                PreparedStatement insertStmt = conn.prepareStatement(insertSql)){
+                deleteStmt.setInt(1, playlistId);
+                deleteStmt.executeUpdate();
+
+                for(int i = 0; i < songs.size(); i++){
+                    insertStmt.setInt(1, playlistId);
+                    insertStmt.setInt(2, songs.get(i).getId());
+                    insertStmt.setInt(3, i + 1);
+                    insertStmt.executeUpdate();
+                }
+                conn.commit();
+            } catch (SQLException e){
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e){
+            throw new MediaPlayerException("Could not save the song order", e);
+        }
+
+    }
+
     public List<Song> getSongsForPlaylist(int playlistId) throws MediaPlayerException {
         List<Song> songs = new ArrayList<>();
-        String sql = "SELECT s.* FROM Song s JOIN PlaylistSong ps ON s.Id = ps.SongId WHERE ps.PlaylistId = ?";
-
+        String sql = "SELECT Song.* FROM Song JOIN PlaylistSong ON Song.Id = PlaylistSong.SongId " +
+                "WHERE PlaylistSong.PlaylistId = ? ORDER BY PlaylistSong.Position";
         try (Connection conn = dbConnector.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
@@ -114,10 +140,10 @@ public class PlaylistDAO {
         String deleteLinks = "DELETE FROM PlaylistSong WHERE PlaylistId = ?";
         String deletePlaylist = "DELETE FROM Playlist WHERE Id = ?";
 
-        try(Connection conn = dbConnector.getConnection()){
+        try (Connection conn = dbConnector.getConnection()) {
             conn.setAutoCommit(false);
-            try(PreparedStatement linkStmt = conn.prepareStatement(deleteLinks);
-                PreparedStatement playlistStmt = conn.prepareStatement(deletePlaylist)) {
+            try (PreparedStatement linkStmt = conn.prepareStatement(deleteLinks);
+                 PreparedStatement playlistStmt = conn.prepareStatement(deletePlaylist)) {
 
                 linkStmt.setInt(1, playlistId);
                 linkStmt.executeUpdate();
@@ -126,14 +152,29 @@ public class PlaylistDAO {
                 playlistStmt.executeUpdate();
 
                 conn.commit();
-            } catch (SQLException e){
+            } catch (SQLException e) {
                 conn.rollback();
                 throw e;
             }
-        } catch (SQLException e){
+        } catch (SQLException e) {
             throw new MediaPlayerException("Could not delete playlist", e);
 
         }
     }
+
+        public void updatePlaylistName(int playlistId, String newName) throws MediaPlayerException {
+            String sql = "UPDATE Playlist SET Name = ? WHERE Id = ?";
+
+            try(Connection conn = dbConnector.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+                stmt.setString(1, newName);
+                stmt.setInt(2, playlistId);
+                stmt.executeUpdate();
+            } catch (SQLException e) {
+                throw new MediaPlayerException("Could not rename playlist", e);
+            }
+        }
+
 
 }

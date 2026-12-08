@@ -10,11 +10,11 @@ public class SongDAO {
     private final DataBaseConnect dbc = new DataBaseConnect();
 
     public List<Song> loadAll() throws MediaPlayerException {
-        List<Song> songs = new ArrayList();
+        List<Song> songs = new ArrayList<>();
         String sql = "SELECT * FROM Song";
 
         try (Connection con = dbc.getConnection();
-             PreparedStatement stmt = con.prepareStatement(sql);) {
+             PreparedStatement stmt = con.prepareStatement(sql)) {
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
                 int id = rs.getInt("Id");
@@ -44,7 +44,7 @@ public class SongDAO {
         }
     }
 
-    public void createSong(String title, String artist, String category, String duration, String filePath) throws MediaPlayerException {
+    public Song createSong(String title, String artist, String category, String duration, String filePath) throws MediaPlayerException {
         String sql = "INSERT INTO Song ( Title, Artist, Category, Duration, FilePath) VALUES (?, ?, ?, ?, ?);";
         try (Connection conn = dbc.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -54,6 +54,13 @@ public class SongDAO {
             stmt.setString(4, duration);
             stmt.setString(5, filePath);
             stmt.executeUpdate();
+
+            try(ResultSet rs = stmt.getGeneratedKeys()){
+                if(rs.next()){
+                    return new Song(rs.getInt(1), title, artist, category, duration, filePath);
+                }
+            }
+            throw new MediaPlayerException("Creating song failed");
         } catch (SQLException e) {
             throw new MediaPlayerException("Could not create new song", e);
         }

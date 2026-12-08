@@ -13,8 +13,12 @@ public class SongManager {
         return songDAO.loadAll();
     }
 
-    public void createSong(String title, String artist, String category, String duration, String filePath) throws MediaPlayerException {
-        songDAO.createSong(title, artist, category, duration, filePath);
+    public Song createSong(String title, String artist, String category, String duration, String filePath) throws MediaPlayerException {
+        if (title == null || title.isBlank() || filePath == null || filePath.isBlank()) {
+            throw new MediaPlayerException("A song needs a title and a file");
+        }
+        return songDAO.createSong(title.trim(), artist == null ? "" : artist.trim(),
+                category == null ? "" : category.trim(), duration, filePath);
     }
 
     public void updateSong(Song song) throws MediaPlayerException {
@@ -25,3 +29,5 @@ public class SongManager {
         songDAO.deleteSong(selectedSong);
     }
 }
+
+

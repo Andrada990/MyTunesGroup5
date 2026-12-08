@@ -75,6 +75,8 @@
                      <children>
                         <Label text="SONGS IN PLAYLIST" textFill="#351e28"><font><Font name="System Bold" size="13.0" /></font></Label>
                         <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnMoveUp" onAction="#onMoveSongUpClicked" style="-fx-background-color: #B7E1DA;" text="↑" textFill="#5b1e32" />
+                        <Button fx:id="btnMoveDown" onAction="#onMoveSongDownClicked" style="-fx-background-color: #B7E1DA;" text="↓" textFill="#5b1e32" />
                         <Label fx:id="lblPlaylistName" text="&lt;SelectedPlaylist&gt;" textFill="#5b1e32"><font><Font name="System Bold" size="12.0" /></font></Label>
                      </children>
                   </HBox>

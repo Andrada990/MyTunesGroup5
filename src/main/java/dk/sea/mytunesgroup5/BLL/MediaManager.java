@@ -3,6 +3,7 @@ package dk.sea.mytunesgroup5.BLL;
 import dk.sea.mytunesgroup5.BE.Song;
 import dk.sea.mytunesgroup5.Util.MediaPlayerException;
 import javafx.scene.media.Media;
+import javafx.scene.media.MediaException;
 import javafx.scene.media.MediaPlayer;
 import javafx.util.Duration;
 
@@ -13,14 +14,20 @@ public class MediaManager {
 
     public void playSong(Song song, double volume, Runnable onEndOfMedia) throws MediaPlayerException {
         if(song == null) return;
-
+        File file = new File(song.getFilePath());
+        if(!file.exists()){
+            throw new MediaPlayerException("File not found: " + song.getFilePath());
+        }
         if(mediaPlayer != null){
             mediaPlayer.stop();
             mediaPlayer.dispose();
         }
+        try{
+            mediaPlayer = new MediaPlayer(new Media(file.toURI().toString()));
+        } catch(MediaException e){
+            throw new MediaPlayerException("Could not play " + song.getFilePath(), e);
+        }
 
-        String uriString = new File(song.getFilePath()).toURI().toString();
-        mediaPlayer = new MediaPlayer(new Media(uriString));
         mediaPlayer.setVolume(volume);
         mediaPlayer.setOnEndOfMedia(onEndOfMedia);
         mediaPlayer.play();

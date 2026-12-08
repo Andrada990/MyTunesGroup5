@@ -4,14 +4,20 @@ import dk.sea.mytunesgroup5.BE.Playlist;
 import dk.sea.mytunesgroup5.BE.Song;
 import dk.sea.mytunesgroup5.DAL.PlaylistDAO;
 import dk.sea.mytunesgroup5.Util.MediaPlayerException;
+import dk.sea.mytunesgroup5.Util.TimeFormatter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class PlaylistManager {
     private final PlaylistDAO playlistDAO = new PlaylistDAO();
 
     public List<Playlist> getAllPlaylists() throws MediaPlayerException {
-        return playlistDAO.loadAll();
+        List<Playlist> playlists = playlistDAO.loadAll();
+        for (Playlist playlist : playlists) {
+            playlist.setSongs(playlistDAO.getSongsForPlaylist(playlist.getId()));
+        }
+        return playlists;
     }
 
     public Playlist createPlaylist(String title) throws MediaPlayerException {
@@ -39,6 +45,27 @@ public class PlaylistManager {
 
     public void deletePlaylist(Playlist playlist) throws MediaPlayerException {
         playlistDAO.deletePlaylist(playlist.getId());
+    }
+
+    public void saveSongOrder(Playlist playlist, List<Song> songs) throws MediaPlayerException {
+        playlistDAO.saveSongOrder(playlist.getId(), songs);
+        playlist.setSongs(new ArrayList<>(songs));
+    }
+
+    public void renamePlaylist(Playlist playlist, String newName) throws MediaPlayerException {
+        if(newName == null || newName.trim().isEmpty()) {
+            throw new MediaPlayerException("Playlist title can not be empty");
+        }
+        playlistDAO.updatePlaylistName(playlist.getId(), newName.trim());
+        playlist.setName(newName.trim());
+    }
+
+    public String getTotalTime(Playlist playlist) {
+        int totalSeconds = 0;
+        for (Song song : playlist.getSongs()) {
+            totalSeconds += TimeFormatter.toSeconds(song.getDuration());
+        }
+        return TimeFormatter.format(totalSeconds);
     }
 }
 
