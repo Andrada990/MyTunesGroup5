@@ -33,5 +33,9 @@ public class Playlist {
     public void setSongs(List<Song> songs) {
         this.songs = songs;
     }
+
+    public int getSongCount() {
+        return songs.size();
+    }
 }
 
