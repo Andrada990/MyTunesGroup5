@@ -25,14 +25,14 @@
             <VBox alignment="CENTER_LEFT" spacing="2.0">
                <HBox.margin><Insets left="10.0" /></HBox.margin>
                <children>
-                  <Label fx:id="lblTitle" text="&lt;Title&gt;" textFill="#b7e1da"><font><Font name="System Bold" size="14.0" /></font></Label>
-                  <Label fx:id="lblArtist" opacity="0.8" text="&lt;Artist&gt;" textFill="#b7e1da"><font><Font size="12.0" /></font></Label>
+                  <Label fx:id="lblTitle" text="Title" textFill="#b7e1da"><font><Font name="System Bold" size="14.0" /></font></Label>
+                  <Label fx:id="lblArtist" opacity="0.8" text="Artist" textFill="#b7e1da"><font><Font size="12.0" /></font></Label>
                </children>
             </VBox>
             <Region HBox.hgrow="ALWAYS" />
-            <Label fx:id="lblCurrentTime" text="&lt;CurrentTime&gt;" textFill="#b7e1da" />
+            <Label fx:id="lblCurrentTime" text="-- : --" textFill="#b7e1da" />
             <Slider fx:id="timeSlider" prefWidth="240.0" HBox.hgrow="SOMETIMES" />
-            <Label fx:id="lblTotalTime" text="&lt;TotalTime&gt;" textFill="#b7e1da" />
+            <Label fx:id="lblTotalTime" text="-- : --" textFill="#b7e1da" />
             <Button fx:id="btnMute" onAction="#onMuteClicked" style="-fx-background-color: transparent;" text="🔊" textFill="#b7e1da"><font><Font size="18.0" /></font></Button>
             <Slider fx:id="volumeSlider" max="1.0" min="0.0" prefWidth="90.0" value="0.5" />
             <Region HBox.hgrow="ALWAYS" />
@@ -77,7 +77,7 @@
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="btnMoveUp" onAction="#onMoveSongUpClicked" style="-fx-background-color: #B7E1DA;" text="↑" textFill="#5b1e32" />
                         <Button fx:id="btnMoveDown" onAction="#onMoveSongDownClicked" style="-fx-background-color: #B7E1DA;" text="↓" textFill="#5b1e32" />
-                        <Label fx:id="lblPlaylistName" text="&lt;SelectedPlaylist&gt;" textFill="#5b1e32"><font><Font name="System Bold" size="12.0" /></font></Label>
+                        <Label fx:id="lblPlaylistName" text="Selected Playlist" textFill="#5b1e32"><font><Font name="System Bold" size="12.0" /></font></Label>
                      </children>
                   </HBox>
                   <ListView fx:id="lstPlaylistSongs" VBox.vgrow="ALWAYS" />

@@ -109,8 +109,7 @@
                         <Cursor fx:constant="TEXT" />
                     </cursor>
                 </TextField>
-                <ComboBox fx:id="cmbbCategory" prefHeight="26.0" prefWidth="390.0" style="-fx-background-radius: 15; -fx-background-color: #5B1E32;" stylesheets="@NewSong.css">
-                    <VBox.margin>
+                <ComboBox fx:id="cmbbCategory" prefHeight="26.0" prefWidth="390.0" stylesheets="@NewSong.css">                    <VBox.margin>
                         <Insets top="25.0" />
                     </VBox.margin>
                     <cursor>

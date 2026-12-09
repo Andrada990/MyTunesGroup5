@@ -4,7 +4,67 @@
 #txtFile {
     -fx-text-fill: #B7E1DA;
 }
+
 #cmbbCategory,
-#cmbbCategory .list-cell {
+#cmbbCategory:focused,
+#cmbbCategory:hover,
+#cmbbCategory:showing {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #5B1E32;
+    -fx-background-color: #5B1E32;
+    -fx-background-insets: 0;
+    -fx-background-radius: 13px, 13px, 13px;
+    -fx-border-color: transparent;
+    -fx-border-style: none;
+    -fx-border-width: 0;
+    -fx-border-radius: 13px;
+    -fx-effect: none;
+}
+
+#cmbbCategory:hover,
+#cmbbCategory:showing {
+    -fx-background-color: #34373c;
+}
+
+#cmbbCategory > .list-cell,
+#cmbbCategory .button-cell {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-radius: 13px 0 0 13px, 13px 0 0 13px;
     -fx-text-fill: #B7E1DA;
+    -fx-padding: 0 8px 0 12px;
+    -fx-effect: none;
+}
+
+#cmbbCategory .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0 10px 0 4px;
+    -fx-background-radius: 13px 0 0 13px, 13px 0 0 13px;
+}
+
+#cmbbCategory .arrow {
+    -fx-background-color: #B7E1DA;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #351e28;
+    -fx-border-color: #5B1E32;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+}
+
+.combo-box-popup .list-view .list-cell {
+    -fx-background-color: #5B1E32;
+    -fx-background-insets: 0;
+    -fx-text-fill: #e6e8eb;
+}
+
+.combo-box-popup .list-view .list-cell:hover {
+    -fx-background-color: #3e434c;
+    -fx-text-fill: #ffffff;
 }
