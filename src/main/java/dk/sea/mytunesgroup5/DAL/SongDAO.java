@@ -32,12 +32,25 @@ public class SongDAO {
     }
 
     public void deleteSong(Song selectedSong) throws MediaPlayerException {
-        String sql = " DELETE FROM Song WHERE Id = ?;";
+        String deleteSong = " DELETE FROM Song WHERE Id = ?";
+        String deleteLinks = " DELETE FROM PlaylistSong WHERE SongId = ?";
 
-        try (Connection conn = dbc.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, selectedSong.getId());
-            stmt.executeUpdate();
+        try (Connection conn = dbc.getConnection()){
+            conn.setAutoCommit(false);
+            try(PreparedStatement linkStmt = conn.prepareStatement(deleteLinks);
+                PreparedStatement songStmt = conn.prepareStatement(deleteSong)) {
+
+                linkStmt.setInt(1, selectedSong.getId());
+                linkStmt.executeUpdate();
+
+                songStmt.setInt(1, selectedSong.getId());
+                songStmt.executeUpdate();
+
+                conn.commit();   // save both deletes
+            } catch(SQLException e){
+                conn.rollback();   // undo everything if one of them fails
+                throw e;
+            }
 
         } catch (SQLException e) {
             throw new MediaPlayerException("Could not delete song from database");
