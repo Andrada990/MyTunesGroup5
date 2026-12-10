@@ -35,9 +35,12 @@ public class PlaylistController {
             return;
         }
         try {
+            // editingPlaylist is null when the window was opened with "New..."
             if (editingPlaylist == null) {
+                // create the playlist in the database; result is the new Playlist object
                 result = playlistManager.createPlaylist(name.trim());
             } else {
+                // "Edit..." was used, so change the name of the existing playlist
                 playlistManager.renamePlaylist(editingPlaylist, name.trim());
                 result = editingPlaylist;
             }

@@ -124,11 +124,11 @@ public class MyTunesController implements Initializable {
         try {
             allSongs.setAll(sm.getAllSongs());
         } catch (MediaPlayerException e) {
-            throw new RuntimeException(e);
+            new Alert(Alert.AlertType.ERROR, "Could not load songs: " + e.getMessage()).show();
         }
 
         tblSongs.setItems(allSongs);
-        lblSongCount.setText(allSongs.size() + "songs");
+        lblSongCount.setText(allSongs.size() + " songs");
 
 
         //changes the volume by using the slider
@@ -159,6 +159,13 @@ public class MyTunesController implements Initializable {
         });
     }
 
+    /**
+     * Starts playing a song from a list. The list is copied into the queue, so
+     * next and previous stay inside the list the song was started from.
+     *
+     * @param source the list the song was chosen from
+     * @param index  the position of the song in that list
+     */
     private void playFrom(List<Song> source, int index) {
         if (index < 0 || index >= source.size()) return;
         queue = new ArrayList<>(source);
@@ -168,6 +175,10 @@ public class MyTunesController implements Initializable {
         btnPlay.setText("⏸");
     }
 
+    /**
+     * Shows only the songs whose title or artist contains the search text
+     * (not case-sensitive). An empty search shows all songs again.
+     */
     private void applyFilter(String query) {
         String search = (query == null) ? "" : query.toLowerCase().trim(); //turn the input into an empty string if it's null
         //restores the unfiltered list
@@ -189,9 +200,14 @@ public class MyTunesController implements Initializable {
         tblSongs.setItems(matchingSongs);
     }
 
+    /**
+     * Plays one song through the MediaManager and shows its title and artist.
+     * If the file can't be played, an error alert is shown.
+     */
     private void playSong(Song song) {
         if (song == null) return;
         try {
+            // when the song ends, the next one starts automatically
             mediaManager.playSong(song, volumeSlider.getValue(), this::onNextClicked);
             bindPlayerToGUI();
             lblTitle.setText(song.getTitle());
@@ -204,7 +220,10 @@ public class MyTunesController implements Initializable {
 
     }
 
-
+    /**
+     * Connects the player to the time label and the time slider: the label
+     * shows the current time, the slider follows the song and can be used to seek.
+     */
     private void bindPlayerToGUI() {
         MediaPlayer player = mediaManager.getMediaPlayer();
         if (player == null) return;
@@ -249,12 +268,14 @@ public class MyTunesController implements Initializable {
 
     public void onPreviousClicked() {
         if (queue.isEmpty()) return;
+        // adding queue.size() keeps the number positive, so index 0 wraps to the last song
         playFrom(queue, (queueIndex - 1 + queue.size()) % queue.size());
     }
 
 
     public void onNextClicked() {
         if (queue.isEmpty()) return;
+        // % makes the index wrap around to 0 after the last song
         playFrom(queue, (queueIndex + 1) % queue.size());
     }
 
@@ -410,6 +431,11 @@ public class MyTunesController implements Initializable {
 
     }
 
+    /**
+     * Deletes the selected song from the database after the user confirms.
+     * If the song is playing, playback is stopped. The song is then removed
+     * from every list on screen, including the playlists that contained it.
+     */
     public void onDeleteSongClicked() {
         Song selectedSong = tblSongs.getSelectionModel().getSelectedItem();
         if (selectedSong == null) {
@@ -420,6 +446,7 @@ public class MyTunesController implements Initializable {
         Optional<ButtonType> result = confirm.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
             try {
+                // delete from the database
                 sm.deleteSong(selectedSong);
 
                 //stops the current audio and clears the title and artist if the deleted song was playing
@@ -433,6 +460,7 @@ public class MyTunesController implements Initializable {
                 }
                 allSongs.remove(selectedSong);
                 playlistSongs.remove(selectedSong);
+                // removes the song from the playlist too
                 for (Playlist p : allPlaylists) {
                     p.getSongs().remove(selectedSong);
                 }
@@ -441,12 +469,13 @@ public class MyTunesController implements Initializable {
             } catch (MediaPlayerException e) {
                 Logger.getLogger(MyTunesController.class.getName()).log(Level.SEVERE, null, e);
                 Alert alert = new Alert
-                        (Alert.AlertType.ERROR, " Could not delete song " + e.getMessage());
+                        (Alert.AlertType.ERROR, "Could not delete song: " + e.getMessage());
                 alert.show();
             }
         }
     }
 
+    /** Play/pause button: pauses, resumes, or starts a new song depending on the player status. */
     public void onPlayClicked() {
         MediaPlayer.Status status = mediaManager.getStatus();
         if (status == MediaPlayer.Status.PLAYING) {
@@ -462,20 +491,29 @@ public class MyTunesController implements Initializable {
         if (preferPlaylistList && lstPlaylistSongs.getSelectionModel().getSelectedIndex() >= 0) {
             playFrom(playlistSongs, lstPlaylistSongs.getSelectionModel().getSelectedIndex());
         } else if (!tblSongs.getItems().isEmpty()) {
+            // Math.max makes sure we start at the first song if nothing is selected (-1)
             playFrom(tblSongs.getItems(), Math.max(tblSongs.getSelectionModel().getSelectedIndex(), 0));
         }
 
     }
 
+    /**
+     * Adds the song selected in the song table to the selected playlist.
+     * The song is saved in the database through the PlaylistManager and then
+     * shown in the right-hand list. The song itself stays in the song table.
+     */
     public void onAddSongToPlaylistClicked() {
         Playlist selectedPlaylist = tblPlaylist.getSelectionModel().getSelectedItem();
         Song selectedSong = tblSongs.getSelectionModel().getSelectedItem();
-
+        // do nothing unless both a playlist and a song are selected
         if (selectedPlaylist == null || selectedSong == null) return;
 
         try {
+            // save the link between the playlist and the song in the database
             playlistManager.addSongToPlaylist(selectedPlaylist, selectedSong);
+            // show the song in the playlist's song list
             playlistSongs.add(selectedSong);
+            // update the Songs and Time columns of the playlist table
             tblPlaylist.refresh();
         } catch (MediaPlayerException e) {
             new Alert(Alert.AlertType.ERROR, e.getMessage()).show();
@@ -490,18 +528,24 @@ public class MyTunesController implements Initializable {
         moveSelectedSong(1);
     }
 
+    /**
+     * Moves the selected song in the playlist and saves the new order.
+     *
+     * @param direction -1 to move up, 1 to move down
+     */
     private void moveSelectedSong(int direction) {
         Playlist selectedPlaylist = tblPlaylist.getSelectionModel().getSelectedItem();
         int index = lstPlaylistSongs.getSelectionModel().getSelectedIndex();
         int newIndex = index + direction;
-
+        // stop if nothing is selected or the song is already first/last
         if (selectedPlaylist == null || index < 0 || newIndex < 0 || newIndex >= playlistSongs.size()) return;
-
+        // swap on screen first, then save to the database
         Collections.swap(playlistSongs, index, newIndex);
         try {
             playlistManager.saveSongOrder(selectedPlaylist, playlistSongs);
             lstPlaylistSongs.getSelectionModel().select(newIndex);
         } catch (MediaPlayerException e) {
+            // saving failed: swap back so the screen matches the database
             Collections.swap(playlistSongs, index, newIndex);
             new Alert(Alert.AlertType.ERROR, "Could not move song: " + e.getMessage()).show();
         }

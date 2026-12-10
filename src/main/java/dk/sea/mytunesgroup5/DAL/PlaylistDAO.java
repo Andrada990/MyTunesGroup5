@@ -12,7 +12,7 @@ public class PlaylistDAO {
     private final DataBaseConnect dbConnector = new DataBaseConnect();
     public List<Playlist> loadAll() throws MediaPlayerException {
         List<Playlist> playlists = new ArrayList<>();
-        String sql = "SELECT Id, Name, TotalTime FROM Playlist";
+        String sql = "SELECT Id, Name FROM Playlist";
 
         try(Connection conn = dbConnector.getConnection();
             Statement stmt = conn.createStatement();
@@ -49,9 +49,13 @@ public class PlaylistDAO {
     }
 
     public void addSongToPlaylist(int playlistId, int songId) throws MediaPlayerException {
+        // MAX(Position) is NULL when the playlist is empty. COALESCE replaces that NULL
+        // with 0, so the first song gets position 1 and later songs get the highest position + 1.
+        // The SELECT supplies the values for the new row, so the position can be calculated in the same statement.
         String sql = "INSERT INTO PlaylistSong (PlaylistId, SongId, Position) " +
                 "SELECT ?, ?, COALESCE(MAX(Position), 0) + 1 FROM PlaylistSong WHERE PlaylistId = ?";
 
+        // the try-with-resources block closes the connection and statement automatically
         try (Connection conn = dbConnector.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 

@@ -9,7 +9,7 @@ public class DataBaseConnect {
     private final SQLServerDataSource dataSource = new SQLServerDataSource();
 
     public DataBaseConnect() {
-        dataSource.setServerName("EASV-DB4");
+        dataSource.setServerName("10.176.111.34");
         dataSource.setPortNumber(1433);
         dataSource.setDatabaseName("MyTunes_Group5_International");
         dataSource.setUser("CS2026b_e_1");

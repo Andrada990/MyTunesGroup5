@@ -47,7 +47,7 @@ public class SongDAO {
                 songStmt.executeUpdate();
 
                 conn.commit();   // save both deletes
-            } catch(SQLException e){
+        } catch(SQLException e){
                 conn.rollback();   // undo everything if one of them fails
                 throw e;
             }
